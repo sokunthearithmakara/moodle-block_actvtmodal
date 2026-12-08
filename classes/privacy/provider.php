@@ -18,7 +18,6 @@ namespace block_actvtmodal\privacy;
 
 use core_privacy\local\metadata\null_provider;
 
-
 /**
  * Class provider
  *
