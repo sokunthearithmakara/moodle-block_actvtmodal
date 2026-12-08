@@ -24,12 +24,12 @@
  */
 
 import $ from 'jquery';
-import ModalFactory from 'core/modal_factory';
+import Modal from 'core/modal';
 import ModalEvents from 'core/modal_events';
 import Ajax from 'core/ajax';
+import {getString} from 'core/str';
 
 export const init = async(blockid, contextid, courseid, userid, canedit) => {
-    let str = await import('core/str');
     const bindEvents = (event, selector, func) => {
         $(document).off(event, selector).on(event, selector, func);
     };
@@ -106,7 +106,10 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
     let disablecm = configjson.disablecm ? configjson.disablecm.split(',') : [];
 
     let active = false; // Modal active.
-    bindEvents('click.AM', '[id="courseindex"] a.courseindex-link, .course-content a.aalink, nav#courseindex a[data-for=cm_name]',
+    // Some formats (e.g. mtubebs) move the course content out of .course-content, so also match activity items directly.
+    const linkselector = '[id="courseindex"] a.courseindex-link, .course-content a.aalink, nav#courseindex a[data-for=cm_name], '
+        + '[data-for="cmitem"] .activityname a.aalink';
+    bindEvents('click.AM', linkselector,
         async function(e) {
             if (active) {
                 return;
@@ -157,7 +160,7 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                 }
             }
 
-            let activityModal = await ModalFactory.create({
+            let activityModal = await Modal.create({
                 body: `<div class="position-absolute w-100 h-100 no-pointer bg-transparent"
                          id="background-loading">
                         <div class="d-flex h-100 align-items-center justify-content-center">
@@ -165,7 +168,7 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                                  style="width: 3rem;
                                         height: 3rem"
                                  role="status">
-                                <span class="sr-only">Loading...</span>
+                                <span class="visually-hidden">${await getString('loading')}</span>
                             </div>
                         </div>
                     </div>`,
@@ -273,29 +276,29 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                     .append(`
                         <div id="am-ca-header-wrapper"
                          class="d-flex align-items-center w-100">
-                            <div class="${data.activity.purpose} activityiconcontainer activity-icon am-mr-2 smaller small">
+                            <div class="${data.activity.purpose} activityiconcontainer activity-icon me-2 smaller small">
                                 ${data.activity.icon}
                                 </div>
                             <h5 class="h5 mb-0 clamp-1">${data.activity.name}</h5>
                         </div>
                         ${canedit ? `<a href="${M.cfg.wwwroot}/course/mod.php?update=${id}" class="btn border-0" target="_blank"
-                         title="${await str.get_string('edit', 'block_actvtmodal')}">
-                            <i class="fa fa-pen"></i>
+                         title="${await getString('edit', 'block_actvtmodal')}">
+                            <i class="fa fa-pen" aria-hidden="true"></i>
                         </a>` : ''}
-                        <a href="${url}" class="btn border-0" title="${await str.get_string('openpage', 'block_actvtmodal')}">
-                            <i class="fa fa-external-link-alt"></i>
+                        <a href="${url}" class="btn border-0" title="${await getString('openpage', 'block_actvtmodal')}">
+                            <i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
                         </a>
                         <button type="button" class="btn border-0 enterfullscreen"
-                         title="${await str.get_string('expand', 'block_actvtmodal')}">
-                            <i class="fa fa-expand"></i>
+                         title="${await getString('expand', 'block_actvtmodal')}">
+                            <i class="fa fa-expand" aria-hidden="true"></i>
                         </button>
                         <button type="button" class="btn border-0 exitfullscreen"
-                         title="${await str.get_string('narrow', 'block_actvtmodal')}">
-                            <i class="fa fa-compress"></i>
+                         title="${await getString('narrow', 'block_actvtmodal')}">
+                            <i class="fa fa-compress" aria-hidden="true"></i>
                         </button>
                         `);
                 $body.addClass('p-0');
-                $body.append(`<iframe src="${url}" width="100%" frameborder="0" allowfullscreen class="d-none bg-white"></iframe>`);
+                $body.append(`<iframe src="${url}" allowfullscreen class="border-0 w-100 d-none bg-white"></iframe>`);
                 $body.removeClass('overflow-hidden');
 
                 // Run animation frame to get the iframe document.
@@ -331,6 +334,11 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                                 return;
                             }
                             iframe.classList.remove('d-none');
+                            // More than one check loop can reach the same page (e.g. one left running from a page
+                            // outside the course and one started by the home button): set up each page only once.
+                            if (contentDocument.body.classList.contains('am-embedactivity')) {
+                                return;
+                            }
                             // Add the am-embedactivity class to the body.
                             let classes = 'am-embedactivity';
                             if (!config.showtitle) {
@@ -362,11 +370,13 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                             // Append a div to the iframe.
                             $(contentDocument.body).append(`<div id="am-embed-activity-container">
                                 <a class="btn" href="${url}"
-                                 title="${await str.get_string('startpage', 'block_actvtmodal')}">
-                                 <i class="fa fa-home"></i></a>
+                                 title="${await getString('startpage', 'block_actvtmodal')}">
+                                 <i class="fa fa-house" aria-hidden="true"></i></a>
                                 </div>`);
 
-                            contentWindow.addEventListener('unload', function() { // We have to reapply styles.
+                            // The iframe is navigating away: reapply styles once the next page loads.
+                            // Browsers are dropping 'unload' (and it blocks the back/forward cache), so use 'pagehide'.
+                            contentWindow.addEventListener('pagehide', function() {
                                 $(iframe).addClass('d-none bg-white');
                                 timeout = 0;
                                 requestAnimationFrame(checkIframe);
@@ -406,7 +416,8 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                     }
                 }, 1000);
 
-                iframe.addEventListener('load', async function() {
+                // Bound to every iframe this modal creates, including the one the home button below swaps in.
+                const onIframeLoad = async function() {
                     $body.find('#am-ca-back-wrapper').remove();
                     // Load event waits until everything is loaded including the videos, images, etc., which isn't ideal.
                     timeout = 0;
@@ -420,22 +431,25 @@ export const init = async(blockid, contextid, courseid, userid, canedit) => {
                         iframe.classList.remove('d-none');
                         iframe.classList.add('bg-white');
                         $body.append(`<div id="am-ca-back-wrapper" class="w-100 position-absolute top-0">
-                                <a id="gobacktoactivity" class="btn am-float-right" href="javascript:void(0)"
-                                 title="${await str.get_string('startpage', 'block_actvtmodal')}">
-                                 <i class="fa fa-home fa-1x"></i></a>
+                                <button type="button" id="gobacktoactivity" class="btn float-end"
+                                 title="${await getString('startpage', 'block_actvtmodal')}">
+                                 <i class="fa fa-house" aria-hidden="true"></i></button>
                                 </div>`);
                         return;
                     }
 
                     iframe.classList.remove('bg-white');
-                });
+                };
+                iframe.addEventListener('load', onIframeLoad);
 
                 $body.off('click', '#gobacktoactivity').on('click', '#gobacktoactivity', function(e) {
                     e.preventDefault();
+                    $body.find('#am-ca-back-wrapper').remove();
                     $body
                         .find('iframe')
                         .replaceWith(`<iframe src="${url}" allowfullscreen class="border-0 w-100 d-none bg-white"></iframe>`);
                     iframe = document.querySelector(`.activitymodal iframe`);
+                    iframe.addEventListener('load', onIframeLoad);
                     divloaded = false;
                     timeout = 0;
                     requestAnimationFrame(checkIframe);

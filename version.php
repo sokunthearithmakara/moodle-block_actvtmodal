@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_actvtmodal';
-$plugin->release = '0.1.4';
-$plugin->version = 2026022300;
-$plugin->requires = 2022112800;
+$plugin->release = '0.2.0';
+$plugin->version = 2026120800;
+$plugin->requires = 2026042000; // Moodle 5.2.
 $plugin->maturity = MATURITY_STABLE;
-$plugin->supports = [401, 501];
+$plugin->supports = [502, 503];

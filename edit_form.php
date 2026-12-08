@@ -32,8 +32,8 @@ class block_actvtmodal_edit_form extends block_edit_form {
 
         $config = $this->block->config;
 
-        $dcms = $config->disablecm ? explode(',', $config->disablecm) : [];
-        $dtypes = $config->disabletype ? json_decode($config->disabletype, true) : [];
+        $dcms = !empty($config->disablecm) ? explode(',', $config->disablecm) : [];
+        $dtypes = !empty($config->disabletype) ? (json_decode($config->disabletype, true) ?: []) : [];
 
         // Appearance.
         $mform->addElement('header', 'configappearance', get_string('appearance', 'block_actvtmodal'));
@@ -89,7 +89,7 @@ class block_actvtmodal_edit_form extends block_edit_form {
             get_string('css', 'block_actvtmodal'),
             ['rows' => 5, 'cols' => 100]
         );
-        $mform->setType('css', PARAM_RAW);
+        $mform->setType('config_css', PARAM_RAW);
 
         // Section header title.
         $mform->addElement('header', 'configheader_type', get_string('disablepopupbytype', 'block_actvtmodal'));
@@ -162,31 +162,31 @@ class block_actvtmodal_edit_form extends block_edit_form {
             $text .= '<tr>';
             // Type label.
             $text .= '<td><div class="d-flex align-items-center">
-            <div class="activity-icon activityiconcontainer smaller courseicon am-mr-2 ' . $mod['purpose'] . '">'
+            <div class="activity-icon activityiconcontainer smaller courseicon me-2 ' . $mod['purpose'] . '">'
                 . $mod['icon'] . '</div>' . $mod['label'] . '</div></td>';
             // Disable type.
             $text .= '<td><input type="checkbox" name="disabletype" value="' . $mod['name'] . '" '
-                . ($configtype['d'] == true ? 'checked' : '') . '></td>';
+                . (!empty($configtype['d']) ? 'checked' : '') . '></td>';
             // Override type.
             $text .= '<td><input type="checkbox" name="overridetype" value="' . $mod['name'] . '" '
-                . ($configtype['o'] == true ? 'checked' : '') . '></td>';
+                . (!empty($configtype['o']) ? 'checked' : '') . '></td>';
             // Show page header.
             $text .= '<td><input type="checkbox" name="showpageheader" value="1" '
-                . ($configtype['p'] ? 'checked' : '') . '></td>';
+                . (!empty($configtype['p']) ? 'checked' : '') . '></td>';
             // Show title.
             $text .= '<td><input type="checkbox" name="showtitle" value="1" '
-                . ($configtype['t'] ? 'checked' : '') . '></td>';
+                . (!empty($configtype['t']) ? 'checked' : '') . '></td>';
             // Show activity header.
             $text .= '<td><input type="checkbox" name="showactivityheader" value="1" '
-                . ($configtype['a'] ? 'checked' : '') . '></td>';
+                . (!empty($configtype['a']) ? 'checked' : '') . '></td>';
             // Show secondary navigation.
             $text .= '<td><input type="checkbox" name="showsecondarynav" value="1" '
-                . ($configtype['s'] ? 'checked' : '') . '></td>';
+                . (!empty($configtype['s']) ? 'checked' : '') . '></td>';
             // Show block.
             $text .= '<td><input type="checkbox" name="showblock" value="1" '
-                . ($configtype['b'] ? 'checked' : '') . '></td>';
+                . (!empty($configtype['b']) ? 'checked' : '') . '></td>';
             $text .= '<td><input class="form-control form-control-sm" type="text" name="urlparams" value="'
-                . $configtype['u'] . '"></td>';
+                . s($configtype['u'] ?? '') . '"></td>';
             $text .= '</tr>';
         }
         $text .= '</tbody></table></div>';
@@ -201,7 +201,7 @@ class block_actvtmodal_edit_form extends block_edit_form {
             $text .= '<input type="checkbox" name="config_modcm" value="' . $mod['id'] . '" '
                 . (in_array($mod['id'], $dcms) ? 'checked' : '') . '>';
             $text .= '<label class="form-check-label d-flex align-items-center">
-            <div class="activity-icon activityiconcontainer smaller  courseicon mx-2 ' . $mod['purpose'] . '">'
+            <div class="activity-icon activityiconcontainer smaller courseicon mx-2 ' . $mod['purpose'] . '">'
                 . $mod['icon'] . '</div>' .  $mod['name'] . '</label>';
             $text .= '</div>';
         }

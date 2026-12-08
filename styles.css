@@ -109,7 +109,11 @@ body.modal-open:has(.activitymodal) {
     margin-left: 0;
 }
 
+/* Some formats (e.g. mtubebs distraction-free mode) pin #page below a top bar that is hidden here. */
 .path-mod.am-embedactivity :is(#page) {
+    top: 0 !important;
+    /* Boost sizes #page.drawers as 100vh minus the navbar, which is hidden here. */
+    height: 100vh !important;
     margin-top: 0 !important;
     padding: 0 !important;
 }
@@ -157,6 +161,12 @@ body.modal-open:has(.activitymodal) {
     height: unset;
 }
 
+/* Previous/next activity navigation would leave the modal; keep other sticky footer content (e.g. grading actions). */
+.path-mod.am-embedactivity .course-linear-navigation,
+.path-mod.am-embedactivity #sticky-footer:not(:has(.sticky-footer-content:not(.course-linear-navigation))) {
+    display: none !important;
+}
+
 .path-mod.am-embedactivity #am-embed-activity-container,
 #am-ca-back-wrapper {
     position: fixed;
@@ -165,7 +175,8 @@ body.modal-open:has(.activitymodal) {
     background-color: #ddd;
     height: 0;
     margin: 1rem;
-    z-index: 1014;
+    /* Above a fixed #page (mtubebs distraction-free mode uses 1031), below Bootstrap modals (1050). */
+    z-index: 1040;
     display: flex;
     justify-content: flex-end;
 }
@@ -205,10 +216,6 @@ body.modal-open:has(.activitymodal) {
 .path-mod.am-embedactivity #topofscroll,
 .path-mod.am-embedactivity .main-inner {
     width: calc(100% - 2rem) !important;
-}
-
-.am-mr-2 {
-    margin-right: 0.5rem !important;
 }
 
 @media (max-width: 768px) {

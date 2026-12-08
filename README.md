@@ -2,6 +2,9 @@
 
 Display an activity in a popup modal.
 
+## Requirements ##
+- Moodle 5.2 or 5.3.
+
 ## Main features ##
 - Displays an activity in a popup modal from a course content link or course index link.
 - Supports all activity types (tested with standard activities).

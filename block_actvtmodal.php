@@ -48,8 +48,8 @@ class block_actvtmodal extends block_base {
         $sitecss = get_config('block_actvtmodal', 'css');
         $this->content = (object)[
             'text' => '<textarea name="configjson" id="configjson" style="display: none;">'
-                . json_encode($config) . '</textarea>
-                <textarea name="sitecss" id="sitecss" style="display: none;">' . $sitecss . '</textarea>',
+                . s(json_encode($config)) . '</textarea>
+                <textarea name="sitecss" id="sitecss" style="display: none;">' . s($sitecss) . '</textarea>',
         ];
         return $this->content;
     }
@@ -69,7 +69,7 @@ class block_actvtmodal extends block_base {
             'contextid' => $this->context->id,
             'courseid' => $this->page->course->id,
             'userid' => $USER->id,
-            'canedit' => has_capability('moodle/course:update', context_course::instance($this->page->course->id)),
+            'canedit' => has_capability('moodle/course:update', \core\context\course::instance($this->page->course->id)),
         ]);
     }
 

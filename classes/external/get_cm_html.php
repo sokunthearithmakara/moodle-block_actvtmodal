@@ -16,14 +16,11 @@
 
 namespace block_actvtmodal\external;
 
-use external_function_parameters;
-use external_single_structure;
-use external_api;
-use external_value;
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
 
-defined('MOODLE_INTERNAL') || die;
-
-require_once($CFG->libdir . '/externallib.php');
 /**
  * Class add
  *
@@ -57,7 +54,7 @@ class get_cm_html extends external_api {
         ]);
         $data = json_decode($data);
         $courseid = $data->courseid;
-        $context = \context_course::instance($courseid);
+        $context = \core\context\course::instance($courseid);
         self::validate_context($context);
 
         require_course_login($courseid);
